@@ -22,7 +22,7 @@ export interface AddComponentExportPara {
     exportedNames: ExportedNames;
     fileName?: string;
     componentDocumentation: ComponentDocumentation;
-    mode: 'ts' | 'dts' | 'tsx';
+    mode: 'ts' | 'dts';
     generics: Generics;
     usesSlots: boolean;
     isSvelte5: boolean;
@@ -97,7 +97,12 @@ function addGenericsComponentExport({
         : '';
 
     const doc = componentDocumentation.getFormatted();
-    const className = fileName && classNameFromFilename(fileName, mode !== 'dts');
+    const className = appendComponentSuffix(
+        fileName && classNameFromFilename(fileName),
+        exportedNames,
+        mode,
+        !!spanMapGenerator,
+    );
 
     function returnType(forPart: string) {
         return `ReturnType<__sveltets_Render${genericsRef}['${forPart}']>`;
@@ -279,7 +284,12 @@ function addSimpleComponentExport({
     );
 
     const doc = componentDocumentation.getFormatted();
-    const className = fileName && classNameFromFilename(fileName, mode !== 'dts');
+    const className = appendComponentSuffix(
+        fileName && classNameFromFilename(fileName),
+        exportedNames,
+        mode,
+        !!spanMapGenerator
+    );
     const componentName = className || '$$Component';
 
     let statement: string;
@@ -460,7 +470,7 @@ function props(
  *
  * https://svelte.dev/docs#Tags
  */
-function classNameFromFilename(filename: string, appendSuffix: boolean): string | undefined {
+function classNameFromFilename(filename: string): string | undefined {
     try {
         const withoutExtensions = path.parse(filename).name?.split('.')[0];
         const withoutInvalidCharacters = withoutExtensions
@@ -476,9 +486,32 @@ function classNameFromFilename(filename: string, appendSuffix: boolean): string 
         const withoutLeadingInvalidCharacters = withoutInvalidCharacters.substr(firstValidCharIdx);
         const inPascalCase = pascalCase(withoutLeadingInvalidCharacters);
         const finalName = firstValidCharIdx === -1 ? `A${inPascalCase}` : inPascalCase;
-        return `${finalName}${appendSuffix ? COMPONENT_SUFFIX : ''}`;
+        return finalName;
     } catch (error) {
         console.warn(`Failed to create a name for the component class from filename ${filename}`);
         return undefined;
     }
+}
+
+function appendComponentSuffix(
+    name: string | undefined,
+    exportedNames: ExportedNames,
+    mode: 'dts' | 'ts',
+    spanMapMode: boolean
+): string | undefined {
+    if (!name) {
+        return '';
+    }
+
+    if (mode === 'dts') {
+        return name;
+    }
+
+    exportedNames;
+    spanMapMode;
+
+    const addSuffix =
+        !spanMapMode || exportedNames.hoistableInterfaces.valueNameInModuleScope(name);
+    return addSuffix ? `${name}${COMPONENT_SUFFIX}` : name;
+    // return `${name}${COMPONENT_SUFFIX}`
 }

@@ -6,6 +6,7 @@ import MagicString from 'magic-string';
  */
 export class HoistableInterfaces {
     private module_types: Set<string> = new Set();
+    private module_values = new Set<string>();
     private disallowed_types = new Set<string>();
     private disallowed_values = new Set<string>();
     private interface_map: Map<
@@ -55,6 +56,8 @@ export class HoistableInterfaces {
                     const import_name = element.name.text;
                     if (is_type_only || element.isTypeOnly) {
                         this.module_types.add(import_name);
+                    } else {
+                        this.module_values.add(import_name);
                     }
                 });
             }
@@ -64,6 +67,8 @@ export class HoistableInterfaces {
                 const default_import = node.importClause.name.text;
                 if (is_type_only) {
                     this.module_types.add(default_import);
+                } else {
+                    this.module_values.add(default_import);
                 }
             }
 
@@ -75,6 +80,8 @@ export class HoistableInterfaces {
                 const namespace_import = node.importClause.namedBindings.name.text;
                 if (is_type_only) {
                     this.module_types.add(namespace_import);
+                } else {
+                    this.module_values.add(namespace_import);
                 }
             }
         }
@@ -89,10 +96,12 @@ export class HoistableInterfaces {
 
         if (ts.isEnumDeclaration(node)) {
             this.module_types.add(node.name.text);
+            this.module_values.add(node.name.text);
         }
 
         if (ts.isModuleDeclaration(node) && ts.isIdentifier(node.name)) {
             this.module_types.add(node.name.text);
+            this.module_values.add(node.name.text);
         }
     }
 
@@ -424,6 +433,10 @@ export class HoistableInterfaces {
                 reference[1] !== '$' &&
                 this.disallowed_values.has(reference.slice(1)))
         );
+    }
+
+    valueNameInModuleScope(name: string): boolean {
+        return this.module_values.has(name);
     }
 
     /**
