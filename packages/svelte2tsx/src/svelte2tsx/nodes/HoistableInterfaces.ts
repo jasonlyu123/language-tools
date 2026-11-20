@@ -435,8 +435,8 @@ export class HoistableInterfaces {
         );
     }
 
-    valueNameInModuleScope(name: string): boolean {
-        return this.module_values.has(name);
+    nameInModuleScope(name: string): boolean {
+        return this.module_values.has(name) || this.module_types.has(name);
     }
 
     /**

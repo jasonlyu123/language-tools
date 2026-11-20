@@ -101,7 +101,7 @@ function addGenericsComponentExport({
         fileName && classNameFromFilename(fileName),
         exportedNames,
         mode,
-        !!spanMapGenerator,
+        !!spanMapGenerator
     );
 
     function returnType(forPart: string) {
@@ -507,11 +507,7 @@ function appendComponentSuffix(
         return name;
     }
 
-    exportedNames;
-    spanMapMode;
+    const addSuffix = !spanMapMode || exportedNames.hoistableInterfaces.nameInModuleScope(name);
 
-    const addSuffix =
-        !spanMapMode || exportedNames.hoistableInterfaces.valueNameInModuleScope(name);
     return addSuffix ? `${name}${COMPONENT_SUFFIX}` : name;
-    // return `${name}${COMPONENT_SUFFIX}`
 }
