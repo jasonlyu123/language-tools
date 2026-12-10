@@ -2,6 +2,7 @@ import MagicString from 'magic-string';
 import type ts from 'typescript';
 import type { TsFacade } from '../../facade';
 import { nextLineOrNonWhitespace } from '../utils/tsAst';
+import { SpanMapGenerator } from '../../utils/spanMap';
 
 export function moveAllInstanceImports(
     ts: TsFacade,
@@ -9,28 +10,41 @@ export function moveAllInstanceImports(
     astOffset: number,
     hasModuleScript: boolean,
     scriptStart: number,
-    str: MagicString
+    str: MagicString,
+    spanMapGenerator: SpanMapGenerator | undefined
 ) {
     let prepend = hasModuleScript ? '\n\n' : '\n';
     const pending: ts.ImportDeclaration[] = [];
     let lastMovedEnd: number | undefined;
+    const moveContext: MoveContext = { ts, str, astOffset, scriptStart, spanMapGenerator };
     for (const statement of tsAst.statements) {
         if (ts.isImportDeclaration(statement)) {
             pending.push(statement);
             continue;
         }
         if (pending.length) {
-            lastMovedEnd = moveImportGroup(ts, pending, str, astOffset, scriptStart, prepend);
+            lastMovedEnd = moveImportGroup(moveContext, pending, prepend);
             pending.length = 0;
             prepend = '\n';
         }
     }
     if (pending.length) {
-        lastMovedEnd = moveImportGroup(ts, pending, str, astOffset, scriptStart, prepend);
+        lastMovedEnd = moveImportGroup(moveContext, pending, prepend);
         pending.length = 0;
     }
 
     if (lastMovedEnd != undefined) {
+        let adjusted = lastMovedEnd;
+        if (str.original.charCodeAt(lastMovedEnd) === 13 /*\r*/) {
+            adjusted++;
+        }
+        if (str.original.charCodeAt(lastMovedEnd) === 10 /*\n*/) {
+            adjusted++;
+        }
+        if (adjusted !== lastMovedEnd) {
+            str.move(lastMovedEnd, adjusted, scriptStart + 1);
+            lastMovedEnd = adjusted;
+        }
         const charBefore = str.original.charCodeAt(lastMovedEnd - 1);
         if (charBefore !== 10 /*\n*/) {
             str.appendLeft(lastMovedEnd, '\n');
@@ -38,17 +52,26 @@ export function moveAllInstanceImports(
     }
 }
 
+interface MoveContext {
+    ts: TsFacade;
+    str: MagicString;
+    astOffset: number;
+    scriptStart: number;
+    spanMapGenerator: SpanMapGenerator | undefined;
+}
+
 function moveImportGroup(
-    ts: TsFacade,
+    moveContext: MoveContext,
     imports: ts.ImportDeclaration[],
-    str: MagicString,
-    astOffset: number,
-    scriptStart: number,
     prependStr: string
 ) {
     // Starting from the start line of the import or its leading comment
     // Avoid moving the astOffset so that the $store declaration and snippet won't move with it.
+    const { ts, str, astOffset, scriptStart, spanMapGenerator } = moveContext;
     const start = nextLineOrNonWhitespace(ts, str.original, imports[0].pos + astOffset);
+    if (str.original.charCodeAt(start - 1) === 10 /*\n*/) {
+        spanMapGenerator?.ignoreMappingForPosition(start - 1);
+    }
 
     if (prependStr) {
         str.appendRight(start, prependStr);

@@ -209,7 +209,7 @@ export function processInstanceScriptContent(
         }
     };
 
-    moveAllInstanceImports(ts, tsAst, astOffset, !!moduleAst, script.start, str);
+    moveAllInstanceImports(ts, tsAst, astOffset, !!moduleAst, script.start, str, spanMapGenerator);
 
     const walk = (node: ts.Node, parent: ts.Node) => {
         type onLeaveCallback = () => void;

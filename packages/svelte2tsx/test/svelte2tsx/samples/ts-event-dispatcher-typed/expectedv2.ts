@@ -1,8 +1,8 @@
 ///<reference types="svelte" />
 ;
     import { createEventDispatcher, abc } from "svelte";
-function $$render() {
 
+function $$render() {
 
     const notDispatch = abc();
     const bla = 'bye';

@@ -1,8 +1,8 @@
 ///<reference types="svelte" />
 ;
     import { createEventDispatcher } from 'svelte';
-function $$render() {
 
+function $$render() {
 
     interface $$Events {
         /**

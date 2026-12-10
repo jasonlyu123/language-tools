@@ -29,7 +29,7 @@
  ;↲           [generated] subset                                                                                                                      
  <                                                                                                                                                    
 <                                                                                                                                                     
-<script>↲     [original] line 16 (rest generated at lines 28, 29)                                                                                     
+<script>↲     [original] line 16 (rest generated at lines 29, 30)                                                                                     
 ------------------------------------------------------------------------------------------------------------------------------------------------------ */}
                                                                                                                                                       {/**
 
@@ -44,20 +44,19 @@
         mapbox_setup, // needed for context API tutorial
         rollupUrl,
         svelteUrl
-    } from '../../../config';                                                                                                                         {/**
+    } from '../../../config';
+                                                                                                                                                      {/**
 ------------------------------------------------------------------------------------------------------------------------------------------------------ */}
 function $$render() {                                                                                                                                 {/**
-function•$$render()•{↲    [generated] line 28                                                                                                         
+function•$$render()•{↲    [generated] line 29                                                                                                         
 s                                                                                                                                                     
  s                                                                                                                                                    
-<script>↲                 [original] line 16 (rest generated at lines 15, 29)                                                                         
+<script>↲                 [original] line 16 (rest generated at lines 15, 30)                                                                         
 ------------------------------------------------------------------------------------------------------------------------------------------------------ */}
                                                                                                                                                       {/**
-↲            [generated] line 29                                                                                                                      
+↲            [generated] line 30                                                                                                                      
         ↲                                                                                                                                             
-<script>↲    [original] line 16 (rest generated at lines 15, 28)                                                                                      
------------------------------------------------------------------------------------------------------------------------------------------------------- */}
-                                                                                                                                                      {/**
+<script>↲    [original] line 16 (rest generated at lines 15, 29)                                                                                      
 ------------------------------------------------------------------------------------------------------------------------------------------------------ */}
      let slug/*Ωignore_startΩ*/;slug = __sveltets_2_any();slug;/*Ωignore_endΩ*/;                                                                      {/**
    ╚•let•slug/*Ωignore_startΩ*/;slug•=•__sveltets_2_any();slug;/*Ωignore_endΩ*/;↲    [generated] line 31                                              

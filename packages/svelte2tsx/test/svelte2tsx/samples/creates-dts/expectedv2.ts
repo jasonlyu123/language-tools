@@ -5,8 +5,8 @@ import { SvelteComponentTyped } from "svelte"
 ;;
 
   import { createEventDispatcher } from 'svelte';
-function $$render() {
 
+function $$render() {
 
   /** @type {boolean} */
    let bar/*Ωignore_startΩ*/;bar = __sveltets_2_any();bar;/*Ωignore_endΩ*/;

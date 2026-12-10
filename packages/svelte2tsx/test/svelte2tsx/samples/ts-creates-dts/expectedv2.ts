@@ -6,8 +6,8 @@ import { SvelteComponentTyped } from "svelte"
 
   import Bar from './bar';
   import { createEventDispatcher } from 'svelte';
-function $$render() {
 
+function $$render() {
 
    let bar: Bar/*Ωignore_startΩ*/;bar = __sveltets_2_any();bar;/*Ωignore_endΩ*/;
    let foobar = '';
